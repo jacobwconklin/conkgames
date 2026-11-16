@@ -48,3 +48,5 @@ Player canvas update: all six poses use 32 × 32 pixels rendered at 64 × 64. Th
 Standing defaults (Front, Sideways, Walk 1, Walk 2) stretch only vertically to occupy rows 0–31. Faint is translated downward to row 31; Jump is unchanged. The original Git artwork is retained for saved-default migration.
 
 The approved player artwork is stored in player-defaults.json. The build validates and embeds all six poses without transforming the pixels; Reset restores these approved defaults. The temporary export control has been removed.
+
+Pencil and eraser share four square brush sizes: 1×1 (default), 2×2, 3×3, and 5×5. Strokes interpolate continuously and clip at canvas edges.

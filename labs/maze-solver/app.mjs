@@ -1,5 +1,6 @@
 import { minimalSetup } from 'codemirror';
 import { EditorView, keymap, lineNumbers, Decoration } from '@codemirror/view';
+import { indentationBoxes } from './indentation.mjs';
 import { StateEffect, StateField, Compartment } from '@codemirror/state';
 import { indentWithTab } from '@codemirror/commands';
 import { indentOnInput, syntaxHighlighting, HighlightStyle } from '@codemirror/language';
@@ -31,7 +32,7 @@ const highlights = StateField.define({
 const editor = new EditorView({
   parent: $('editor'),
   doc: typeof stored?.code === 'string' ? stored.code : starter,
-  extensions: [minimalSetup, lineNumbers(), python(), indentOnInput(), keymap.of([indentWithTab]), highlights, editability.of(EditorView.editable.of(true)),
+  extensions: [minimalSetup, lineNumbers(), indentationBoxes, python(), indentOnInput(), keymap.of([indentWithTab]), highlights, editability.of(EditorView.editable.of(true)),
     EditorView.contentAttributes.of({ 'aria-label': 'Python function notebook', spellcheck: 'false' }),
     EditorView.theme({ '&': { color: '#e2edf4', backgroundColor: '#0c1923' }, '.cm-gutters': { color: '#637d90', backgroundColor: '#0c1923', border: 'none', paddingRight: '8px' }, '.cm-cursor': { borderLeftColor: '#b5f36c' }, '&.cm-focused .cm-selectionBackground, .cm-selectionBackground, ::selection': { backgroundColor: '#36556b !important' } }, { dark: true }),
     syntaxHighlighting(HighlightStyle.define([{ tag: tags.keyword, color: '#d4b5ff' }, { tag: tags.comment, color: '#8ba5b7' }, { tag: tags.function(tags.variableName), color: '#9fe2ef' }, { tag: tags.string, color: '#b5f36c' }, { tag: tags.bool, color: '#ffcc8d' }, { tag: tags.number, color: '#ffcc8d' }])),

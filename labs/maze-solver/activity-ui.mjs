@@ -1,5 +1,6 @@
 import { minimalSetup } from 'codemirror';
 import { EditorView, keymap, lineNumbers } from '@codemirror/view';
+import { indentationBoxes } from './indentation.mjs';
 import { Compartment } from '@codemirror/state';
 import { indentWithTab } from '@codemirror/commands';
 import { indentOnInput, syntaxHighlighting, HighlightStyle } from '@codemirror/language';
@@ -11,7 +12,7 @@ export function notebook(id, starter, label) {
   const key = `conkgames-${id}-v1`, editable = new Compartment();
   let code = starter;
   try { code = localStorage.getItem(key) ?? starter; } catch { /* Optional storage. */ }
-  const editor = new EditorView({ parent: $(id), doc: code, extensions: [minimalSetup, lineNumbers(), python(), indentOnInput(), keymap.of([indentWithTab]), editable.of(EditorView.editable.of(true)),
+  const editor = new EditorView({ parent: $(id), doc: code, extensions: [minimalSetup, lineNumbers(), indentationBoxes, python(), indentOnInput(), keymap.of([indentWithTab]), editable.of(EditorView.editable.of(true)),
     EditorView.contentAttributes.of({ 'aria-label': label, spellcheck: 'false' }),
     EditorView.theme({ '&': { color: '#e2edf4', backgroundColor: '#0c1923' }, '.cm-gutters': { color: '#8ba5b7', backgroundColor: '#0c1923', border: 'none' }, '.cm-cursor': { borderLeftColor: '#b5f36c' } }, { dark: true }),
     syntaxHighlighting(HighlightStyle.define([{ tag: tags.keyword, color: '#d4b5ff' }, { tag: tags.comment, color: '#8ba5b7' }, { tag: tags.function(tags.variableName), color: '#9fe2ef' }, { tag: tags.string, color: '#b5f36c' }, { tag: tags.bool, color: '#ffcc8d' }, { tag: tags.number, color: '#ffcc8d' }])),

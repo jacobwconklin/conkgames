@@ -269,6 +269,11 @@ canvas {
 .cm-scroller {
   overflow: auto;
 }
+.cm-editor .cm-indentBox {
+  box-shadow: inset 0 0 0 1px #73d9ed80;
+  background-color: #73d9ed0c;
+  border-radius: 2px;
+}
 .cm-editor.cm-focused {
   outline: 1px solid var(--cyan);
 }

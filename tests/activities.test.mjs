@@ -6,6 +6,7 @@ import { Worker } from 'node:worker_threads';
 import { fileURLToPath } from 'node:url';
 import { createFreePlay, freeCommand } from '../labs/maze-solver/free-play.mjs';
 import { createSnake, advanceSnake, snakeSensor, snakeDecision, placeFood } from '../labs/maze-solver/snake.mjs';
+import { createFrogger, frogCommand, laneRows } from '../labs/maze-solver/frogger.mjs';
 
 const py = await loadPyodide();
 py.runPython(await readFile(new URL('../labs/maze-solver/activity-runtime.py', import.meta.url), 'utf8'));
@@ -17,6 +18,77 @@ async function run(definitions, command, mode, handle) {
   const input = JSON.stringify(JSON.stringify({ id: 1, mode, definitions, command }));
   return JSON.parse(await py.runPythonAsync(`await execute_activity(${input})`));
 }
+
+test('Frogger forecasts the next tick without changing the world', () => {
+  const world = createFrogger();
+  world.frog = { x: 0, y: 3 };
+  const before = structuredClone(world);
+  assert.equal(laneRows(world, 1).includes(3), false);
+  assert.equal(frogCommand(world, 'is_clear', ['right']).value, false);
+  assert.equal(frogCommand(world, 'is_lilypad', ['right']).value, false);
+  assert.equal(frogCommand(world, 'is_water', ['right']).value, false);
+  assert.deepEqual(world, before);
+  frogCommand(world, 'move_right');
+  assert.equal(world.alive, false); assert.match(world.reason, /car/);
+  assert.equal(world.ticks, 1);
+});
+
+test('Frogger distinguishes clear water from pads and carries waiting frogs', () => {
+  const world = createFrogger(); world.frog = { x: 2, y: 4 };
+  assert.equal(frogCommand(world, 'is_clear', ['right']).value, true);
+  assert.equal(frogCommand(world, 'is_water', ['right']).value, true);
+  assert.equal(frogCommand(world, 'is_lilypad', ['right']).value, false);
+  frogCommand(world, 'wait');
+  assert.equal(frogCommand(world, 'is_lilypad', ['right']).value, true);
+  frogCommand(world, 'move_right');
+  assert.equal(world.alive, true); assert.deepEqual(world.frog, { x: 3, y: 4 });
+  assert.equal(frogCommand(world, 'is_lilypad', ['here']).value, true);
+  frogCommand(world, 'wait');
+  assert.deepEqual(world.frog, { x: 3, y: 3 });
+  world.frog.y = 0;
+  assert.equal(frogCommand(world, 'is_clear', ['here']).value, false);
+  frogCommand(world, 'wait'); assert.equal(world.alive, false); assert.match(world.reason, /edge/);
+  const drowned = createFrogger(); drowned.frog = { x: 2, y: 4 };
+  frogCommand(drowned, 'move_right'); assert.match(drowned.reason, /water/);
+});
+
+test('Frogger forecast matches every move and wait across a full lane cycle', () => {
+  for (let tick = 0; tick < 8; tick++) for (let x = 0; x < 10; x++) for (let y = 0; y < 8; y++) {
+    for (const direction of ['right', 'left', 'up', 'down', 'here']) {
+      const world = createFrogger(); world.ticks = tick; world.frog = { x, y };
+      const sense = name => frogCommand(world, name, [direction]).value;
+      const safe = sense('is_clear') && (!sense('is_water') || sense('is_lilypad'));
+      frogCommand(world, direction === 'here' ? 'wait' : 'move_' + direction);
+      assert.equal(world.alive, safe, `${tick}: ${x},${y} ${direction}`);
+    }
+  }
+  assert.throws(() => frogCommand(createFrogger(), 'is_clear', ['ahead']), /right/);
+  assert.throws(() => frogCommand(createFrogger(), 'is_safe', ['right']), /Unknown/);
+});
+
+test('real Python can build its own Frogger safety helper and cross from every starting row', async () => {
+  const definitions = `def is_safe(direction):
+    return is_clear(direction) and (not is_water(direction) or is_lilypad(direction))
+
+def cross():
+    while not at_goal():
+        if is_safe("right"):
+            move_right()
+        else:
+            wait()
+`;
+  for (let y = 0; y < 8; y++) {
+    const world = createFrogger(); world.frog.y = y;
+    const result = await run(definitions, 'cross()', 'frogger', ({ name, args }) => frogCommand(world, name, args).value);
+    assert.equal(result.error, null, JSON.stringify(result.error));
+    assert.equal(world.won, true); assert.equal(world.alive, true); assert.ok(world.ticks < 40);
+    assert.throws(() => frogCommand(world, 'move_right'), /Already across/);
+  }
+  const missing = await run('', 'is_safe("right")', 'frogger', () => null);
+  assert.match(missing.error.message, /NameError/);
+  const invalid = await run('', 'wait(1)', 'frogger', () => null);
+  assert.match(invalid.error.message, /TypeError/);
+});
 
 test('Free Play draws only with the pen down, in each robot’s own color', () => {
   const world = createFreePlay(), b = { ...world.robots[1] };

@@ -56,6 +56,29 @@ else:
         <div id="snake-console" class="activity-console" role="log" aria-label="Snake activity log" aria-live="polite"></div>
       </section>
     </div>
+    <div class="workspace activity-workspace" id="frogger-lab">
+      <section class="panel" aria-labelledby="frog-title">
+        <div class="panel-heading"><h2 id="frog-title">Frogger</h2><span class="tag" id="frog-score">0/10 across · 0 steps</span></div>
+        <div class="board-wrap"><canvas id="frog-canvas" width="720" height="560" role="img" aria-label="Frogger crossing"></canvas></div>
+        <div class="maze-legend"><span>Left → right</span><span>Cars ↓↑ · lily pads ↓↑</span></div>
+        <div class="playback"><button id="frog-reset" class="secondary">Reset crossing</button><label for="frog-speed">Step delay <input id="frog-speed" type="range" min="0.01" max="1" step="0.01" value="0.3"><output id="frog-speed-value" for="frog-speed">0.30s</output></label></div>
+        <p id="frog-status" class="maze-status" role="status"></p>
+      </section>
+      <section class="panel code-panel" aria-labelledby="frog-code-title">
+        <div class="panel-heading"><h2 id="frog-code-title">Frogger notebook</h2></div>
+        <details class="inline-reference"><summary>Frogger commands</summary>
+          <p><code>move_right()</code>, <code>move_left()</code>, <code>move_up()</code>, <code>move_down()</code>, <code>wait()</code>. Each action advances every lane one step, then your hop lands. Waiting on a lily pad carries you with it; riding off the edge ends the game.</p>
+          <p>Sensors predict <strong>after the next update</strong> without advancing time. Use <code>"right"</code>, <code>"left"</code>, <code>"up"</code>, <code>"down"</code>, or <code>"here"</code> (predict a wait).</p>
+          <p><code>is_clear(direction)</code>: inside the board with no car. Empty water is clear, but you cannot land there. <code>is_lilypad(direction)</code>: a lily pad will be there. <code>is_water(direction)</code>: the destination is a water lane. <code>at_goal()</code>: reached the far bank.</p>
+          <p>Build your own <code>is_safe(direction)</code> using <code>and</code>, <code>or</code>, and <code>not</code>. Check before each hop. If you need to wait, check <code>"here"</code> too: cars and lily pads keep moving.</p>
+        </details>
+        <div class="editor-file"><span>frogger.py</span><span>PYTHON</span></div>
+        <div id="frog-editor" class="activity-editor"></div>
+        <div class="command-area"><label for="frog-command">Command</label><div class="command-row"><span aria-hidden="true">&gt;</span><input class="activity-command" id="frog-command" value="cross()" spellcheck="false" autocomplete="off" autocapitalize="off"><button id="frog-run" class="primary" aria-label="Run Frogger">Run</button><button id="frog-stop" class="stop" aria-label="Stop Frogger" disabled>Stop</button></div></div>
+        <div class="console-heading"><span>ACTIVITY LOG</span><button id="frog-clear-log" class="text-button">Clear</button></div>
+        <div id="frog-console" class="activity-console" role="log" aria-label="Frogger activity log" aria-live="polite"></div>
+      </section>
+    </div>
     <div class="workspace activity-workspace" id="free-play">
       <section class="panel" aria-labelledby="free-title">
         <div class="panel-heading"><div><h2 id="free-title">Free Play</h2></div><span class="tag">Two robots · your rules</span></div>

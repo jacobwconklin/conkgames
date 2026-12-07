@@ -82,7 +82,7 @@ async def execute_activity(request_json, bridge=None):
 
     async def api(name, *args):
         nonlocal actions
-        if name in ('move_forward', 'turn_left', 'turn_right', 'set_color', 'say', 'pen_down', 'pen_up', 'wait'):
+        if name in ('move_forward', 'move_right', 'move_left', 'move_up', 'move_down', 'turn_left', 'turn_right', 'set_color', 'say', 'pen_down', 'pen_up', 'wait'):
             actions += 1
             if actions > 5000:
                 raise _ActivityLimit('Action limit reached after 5,000 actions. Try a shorter show or a loop that stops.')
@@ -105,6 +105,14 @@ async def execute_activity(request_json, bridge=None):
     async def wait(seconds): return await api('wait', seconds)
     async def is_body(direction): return await api('is_body', direction)
     async def is_food(direction): return await api('is_food', direction)
+    async def move_right(): return await api('move_right')
+    async def move_left(): return await api('move_left')
+    async def move_up(): return await api('move_up')
+    async def move_down(): return await api('move_down')
+    async def frog_wait(): return await api('wait')
+    async def is_lilypad(direction): return await api('is_lilypad', direction)
+    async def is_water(direction): return await api('is_water', direction)
+    async def at_goal(): return await api('at_goal')
 
     namespace = {'_checkpoint': checkpoint, '_invoke': invoke, 'print': print_output,
                  'turn_left': turn_left, 'turn_right': turn_right,
@@ -112,6 +120,11 @@ async def execute_activity(request_json, bridge=None):
     if request['mode'] == 'free':
         namespace.update(move_forward=move_forward, is_robot=is_robot,
                          set_color=set_color, say=say, pen_down=pen_down, pen_up=pen_up, wait=wait)
+    elif request['mode'] == 'frogger':
+        namespace = {'_checkpoint': checkpoint, '_invoke': invoke, 'print': print_output,
+                     '__name__': '__student__', 'move_right': move_right, 'move_left': move_left,
+                     'move_up': move_up, 'move_down': move_down, 'wait': frog_wait,
+                     'is_clear': is_clear, 'is_lilypad': is_lilypad, 'is_water': is_water, 'at_goal': at_goal}
     else:
         namespace.update(is_body=is_body, is_food=is_food)
     try:

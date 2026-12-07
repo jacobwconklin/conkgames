@@ -152,8 +152,16 @@ Three limits help recover from mistakes:
 
 These are classroom recovery limits, not a security sandbox for untrusted programs. Python runs on the student's device. Keep the runtime separate from privileged server execution.
 
-When an execution, action, or output limit is hit, show the error immediately and discard that submission's pending movement trace, keeping the last displayed position. A student should not have to watch thousands of repeated turns before learning that a loop was stopped. Ordinary Python errors retain and replay any preceding actions, then identify the failing source line.
+When an execution, action, or output limit is hit, show the error immediately and preview at most the first 500 recorded actions, counting turns and blocked moves. Keep the warning visible during playback and retain the last displayed position when the preview ends or Stop is pressed. Ordinary Python errors retain and replay any preceding actions, then identify the failing source line.
 
 Stop during playback cancels undisplayed actions and retains the last displayed position. Every new request receives that displayed state and the current notebook definitions, preventing hidden computed moves from leaking into the next run. Reset returns to the entrance, preserves code, and clears the movement trail. New Maze preserves code too. Runs cannot overlap.
 
 The implementation uses worker termination rather than Pyodide's cooperative interrupt mechanism, which requires `SharedArrayBuffer` and additional hosting headers. See [Pyodide interrupt documentation](https://pyodide.org/en/stable/usage/keyboard-interrupts.html).
+
+## Frogger
+
+Frogger sits after Snake and before Free Play, with its own saved notebook. The fixed 11-by-8 crossing goes left to right, with safe banks between vertical road and water lanes. Every move or `wait()` advances all lanes one step; sensors do not advance time. Cars and lily pads wrap within their lanes, but a frog carried off the board loses. Reset restores the same crossing and preserves code.
+
+Commands: `move_right()`, `move_left()`, `move_up()`, `move_down()`, and `wait()` with no arguments. Each hop lands after the lanes update. Waiting on a lily pad carries the frog with that pad. Stop cancels the running program and retains the displayed world.
+
+Sensors take absolute directions `"right"`, `"left"`, `"up"`, `"down"`, or `"here"`. They predict the result of the next hop or, for `"here"`, the next wait including pad movement. `is_clear(direction)` checks bounds and cars, not water support; `is_lilypad(direction)` checks for a pad; `is_water(direction)` identifies a water lane. `at_goal()` reports arrival at the far bank. There is deliberately no built-in `is_safe()`: students compose the checks with Boolean operators, then check before each move and wait. The starter makes just one hop rather than providing the finished solution.

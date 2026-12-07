@@ -7,6 +7,7 @@ import { tags } from '@lezer/highlight';
 import { python } from '@codemirror/lang-python';
 import { generateMaze, trainingCorridor } from './maze.mjs';
 import './activities.mjs';
+import './frogger-ui.mjs';
 
 const $ = id => document.getElementById(id);
 const storageKey = 'conkgames-maze-solver-v1';

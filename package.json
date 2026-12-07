@@ -4,20 +4,31 @@
   "description": "ConkGames arcade portal",
   "scripts": {
     "dev": "node scripts/dev.mjs",
-    "build": "npm run build:lab && astro build",
+    "build": "npm run build:lab && npm run build:maze && astro build",
     "preview": "astro preview",
     "deploy": "node deploy.mjs",
     "build:lab": "node scripts/build-lab.mjs",
-    "test:lab": "npm run build:lab && node --test tests/custom-character.test.mjs"
+    "test:lab": "npm run build:lab && node --test tests/custom-character.test.mjs",
+    "build:maze": "node scripts/build-maze.mjs",
+    "test:maze": "npm run build:maze && node --test tests/maze-solver.test.mjs tests/activities.test.mjs"
   },
   "dependencies": {
+    "@codemirror/commands": "6.11.2",
+    "@codemirror/lang-python": "6.2.1",
+    "@codemirror/language": "6.13.1",
+    "@codemirror/state": "6.7.6",
+    "@codemirror/view": "6.44.2",
+    "@lezer/highlight": "1.2.5",
     "astro": "^6.4.6",
+    "codemirror": "6.0.2",
+    "pyodide": "314.0.8",
     "qrcode": "^1.5.4"
   },
   "devDependencies": {
     "@aws-sdk/client-cloudfront": "^3.1072.0",
     "@aws-sdk/client-s3": "^3.1072.0",
     "@types/qrcode": "^1.5.6",
-    "dotenv": "^17.4.2"
+    "dotenv": "^17.4.2",
+    "esbuild": "0.27.7"
   }
 }

@@ -26,7 +26,9 @@ const cf = new CloudFrontClient({ region: 'us-east-1' });
 function mime(filePath) {
   if (filePath.endsWith('.html')) return 'text/html';
   if (filePath.endsWith('.css')) return 'text/css';
-  if (filePath.endsWith('.js')) return 'application/javascript';
+  if (filePath.endsWith('.js') || filePath.endsWith('.mjs')) return 'application/javascript';
+  if (filePath.endsWith('.wasm')) return 'application/wasm';
+  if (filePath.endsWith('.zip')) return 'application/zip';
   if (filePath.endsWith('.json')) return 'application/json';
   if (filePath.endsWith('.svg')) return 'image/svg+xml';
   if (filePath.endsWith('.png')) return 'image/png';

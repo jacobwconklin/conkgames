@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Explore Python functions with Maze Solver, two creative Free Play robots, and a programmable Snake game.">
+  <title>Maze Solver · ConkGames Labs</title>
+  <style>/* LAB_STYLES */</style>
+</head>
+<body>
+  <main>
+    <section class="learning" aria-label="Programming reference">
+      <div class="panel reference"><h2>Meet your building blocks</h2><p class="sensor-help">Use <code>"ahead"</code>, <code>"left"</code>, <code>"right"</code>, or <code>"behind"</code> in quotes. Directions follow your robot as it turns. Try <code>is_clear("right")</code> to look right without turning.</p><dl><div><dt>move_forward()</dt><dd>Take one step. Walls block your way.</dd></div><div><dt>turn_left()</dt><dd>Turn left without moving.</dd></div><div><dt>turn_right()</dt><dd>Turn right without moving.</dd></div><div><dt>is_wall(direction)</dt><dd>Is a wall in that direction? True or False.</dd></div><div><dt>is_clear(direction)</dt><dd>Is the path open in that direction?</dd></div><div><dt>at_goal()</dt><dd>Have you reached the green goal?</dd></div></dl></div>
+      <div class="panel lesson"><h2>How to Make Custom Code</h2><p>A function names a group of actions so you can run them again.</p><details><summary>First helper: turn around</summary><pre>def turn_around():
+    turn_right()
+    turn_right()</pre><button type="button" class="copy-example">Copy</button><p>Type this in your notebook. Then call <code>turn_around()</code> in the command box.</p></details><details><summary>Build together: walk until a wall</summary><pre>def walk_until_wall():
+    while is_clear("ahead"):
+        move_forward()</pre><button type="button" class="copy-example">Copy</button><p><code>while</code> means “keep doing this as long as it's true.” The condition is checked before every step. Indent the movement inside the loop.</p></details><details><summary>Make a decision with if</summary><pre>if is_wall("ahead"):
+    turn_right()
+else:
+    move_forward()</pre><button type="button" class="copy-example">Copy</button><p>Use this inside one of your functions. <code>if</code> makes a decision once; <code>while</code> keeps checking and repeating.</p></details><details><summary>Your challenge: a reusable solve()</summary><p>Create helpers that call your other helpers. Can you combine them into <code>solve()</code> and reach the goal on every new maze?</p><p>Try <code>while not at_goal():</code> to keep working until you arrive. Make sure each trip around your loop does something that helps it finish.</p><p>Test at intersections: walking straight to a wall can skip a side passage. Our mazes have no loops, but your program can still get stuck repeating moves.</p></details></div>
+    </section>
+    <div class="workspace">
+      <section class="panel maze-panel" aria-labelledby="maze-title">
+        <div class="panel-heading"><div><h2 id="maze-title">Maze Solver</h2></div><span id="maze-tag" class="tag">Practice corridor</span></div>
+        <div class="maze-settings"><label><select id="challenge" aria-label="Maze size"><option value="corridor">Practice corridor</option><option value="5">Small maze · 5 × 5</option><option value="8">Medium maze · 8 × 8</option><option value="12">Large maze · 12 × 12</option></select></label><button id="new-maze" class="secondary">New maze</button></div>
+        <div class="board-wrap"><canvas id="maze" width="720" height="560" role="img" aria-label="Maze with a robot at the entrance and a green goal"></canvas><div id="win" class="win" hidden><span>DESTINATION REACHED</span><strong>Nice work, programmer.</strong><p>Try the same functions on a new maze.</p></div></div>
+        <div class="maze-legend"><span><i class="robot-dot"></i> Your robot</span><span><i class="goal-dot"></i> The goal</span><span id="position">Facing east</span></div>
+        <div class="playback"><button id="reset" class="secondary">Reset position</button><label for="speed">Step delay <input id="speed" type="range" min="0.01" max="1" step="0.01" value="0.2"><output id="speed-value" for="speed">0.20s</output></label><span id="steps">0 moves</span></div>
+        <p id="maze-status" class="maze-status" aria-live="polite"></p>
+      </section>
+      <section class="panel code-panel" aria-labelledby="code-title">
+        <div class="panel-heading"><div><h2 id="code-title">Function notebook</h2></div></div>
+        <div class="editor-file"><span>functions.py</span><span>PYTHON</span></div>
+        <div id="editor"></div>
+        <div class="command-area"><label for="command">Command</label><div class="command-row"><span aria-hidden="true">&gt;</span><input id="command" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="move_forward()"><button id="run" class="primary" disabled>Loading Python…</button><button id="stop" class="stop" disabled>Stop</button></div></div>
+        <div class="console-heading"><span>ACTIVITY LOG</span><button id="clear-log" class="text-button">Clear</button></div>
+        <div id="console" role="log" aria-label="Python activity log" aria-live="polite"></div>
+        <div class="runtime-bar"><span id="runtime-status" role="status">Loading Python…</span><button id="retry" class="text-button" hidden>Retry</button></div>
+      </section>
+    </div>
+    <div class="workspace activity-workspace" id="snake-lab">
+      <section class="panel" aria-labelledby="snake-title">
+        <div class="panel-heading"><div><h2 id="snake-title">Snake</h2></div><span class="tag" id="snake-score">0 food · 0 steps</span></div>
+        <div class="board-wrap"><canvas id="snake-canvas" width="720" height="560" role="img" aria-label="Snake game board"></canvas></div>
+        <div class="maze-legend"><span><i class="goal-dot"></i> Your snake</span><span><i class="food-dot"></i> Food</span><span>16 × 12 board</span></div>
+        <div class="playback"><button id="snake-reset" class="secondary">Reset game</button><label for="snake-speed">Step delay <input id="snake-speed" type="range" min="0.01" max="1" step="0.01" value="0.3"><output id="snake-speed-value" for="snake-speed">0.30s</output></label></div>
+        <p id="snake-status" class="maze-status" role="status"></p>
+      </section>
+      <section class="panel code-panel" aria-labelledby="snake-code-title">
+        <div class="panel-heading"><div><h2 id="snake-code-title">Snake controller</h2></div></div>
+        <details class="inline-reference"><summary>Snake commands</summary><p>Choose <code>turn_left()</code>, <code>turn_right()</code>, or no turn. The game calls <code>snake_control()</code> once per step, then moves forward automatically. Choose at most one turn each time; you do not need a loop that runs forever.</p><p><code>is_wall(direction)</code> checks the edge. <code>is_body(direction)</code> checks for a body collision on the next step. <code>is_clear(direction)</code> checks both. <code>is_food(direction)</code> sees food anywhere in a straight line in that direction, even beyond your body.</p><p>Use <code>"ahead"</code>, <code>"left"</code>, <code>"right"</code>, or <code>"behind"</code>. Eat food to grow; hitting a wall or your body ends the game. Stop pauses so you can edit and continue. Reset starts a new game and keeps your code.</p></details>
+        <div class="editor-file"><span>snake.py</span><span>PYTHON</span></div>
+        <div id="snake-editor" class="activity-editor"></div>
+        <div class="command-area"><label>Called automatically each step</label><div class="command-row"><code class="fixed-command">snake_control()</code><button id="snake-run" class="primary" aria-label="Run Snake">Run</button><button id="snake-stop" class="stop" aria-label="Stop Snake" disabled>Stop</button></div></div>
+        <div class="console-heading"><span>ACTIVITY LOG</span><button id="snake-clear-log" class="text-button">Clear</button></div>
+        <div id="snake-console" class="activity-console" role="log" aria-label="Snake activity log" aria-live="polite"></div>
+      </section>
+    </div>
+    <div class="workspace activity-workspace" id="free-play">
+      <section class="panel" aria-labelledby="free-title">
+        <div class="panel-heading"><div><h2 id="free-title">Free Play</h2></div><span class="tag">Two robots · your rules</span></div>
+        <div class="board-wrap"><canvas id="free-canvas" width="720" height="560" role="img" aria-label="Free Play stage with robots A and B"></canvas></div>
+        <div class="maze-legend"><span><i class="robot-dot"></i> Robot A</span><span><i class="pink-dot"></i> Robot B</span><span>14 × 10 stage</span></div>
+        <div class="playback"><button id="free-reset" class="secondary">Reset stage</button><button id="free-clear-drawing" class="secondary">Clear drawing</button><label for="free-speed">Step delay <input id="free-speed" type="range" min="0.01" max="1" step="0.01" value="0.2"><output id="free-speed-value" for="free-speed">0.20s</output></label></div>
+      </section>
+      <section class="panel code-panel" aria-labelledby="free-code-title">
+        <div class="panel-heading"><div><h2 id="free-code-title">Shared function notebook</h2></div></div>
+        <details class="inline-reference"><summary>Free Play commands</summary><p><code>move_forward()</code>, <code>turn_left()</code>, <code>turn_right()</code>, <code>pen_down()</code>, <code>pen_up()</code>, <code>set_color("purple")</code>, <code>say("Hello!")</code>, <code>wait(0.5)</code>.</p><p>Colors to try besides <code>"purple"</code>: <code>"red"</code>, <code>"orange"</code>, <code>"yellow"</code>, <code>"lime"</code>, <code>"green"</code>, <code>"cyan"</code>, <code>"blue"</code>, <code>"pink"</code>, <code>"magenta"</code>, and <code>"white"</code>. Use quotes, like <code>set_color("orange")</code>. Other CSS color names and hex colors such as <code>"#ff8800"</code> work too.</p><p>Ask <code>is_robot("ahead")</code> about the adjacent cell, <code>is_wall("left")</code> about the stage edge, or <code>is_clear("right")</code> about a free step. Directions: <code>"ahead"</code>, <code>"left"</code>, <code>"right"</code>, <code>"behind"</code>. Sensors follow the robot running the function.</p><p>Moving with the pen down leaves a line in your robot's color. Robots cannot walk through each other. Use <code>say("")</code> to clear a speech bubble.</p></details>
+        <div class="editor-file"><span>free_play.py</span><span>PYTHON</span></div>
+        <div id="free-editor" class="activity-editor"></div>
+        <div class="command-area robot-command"><label for="robot-0-command">Robot A</label><div class="command-row"><span aria-hidden="true">&gt;</span><input class="activity-command" id="robot-0-command" value="my_show()" spellcheck="false" autocomplete="off" autocapitalize="off"><button id="robot-0-run" class="primary" aria-label="Run robot A">Run</button><button id="robot-0-stop" class="stop" aria-label="Stop robot A" disabled>Stop</button></div><p class="command-help" id="robot-0-status" role="status"></p></div>
+        <div class="command-area robot-command"><label for="robot-1-command">Robot B</label><div class="command-row"><span aria-hidden="true">&gt;</span><input class="activity-command" id="robot-1-command" value="square()" spellcheck="false" autocomplete="off" autocapitalize="off"><button id="robot-1-run" class="primary" aria-label="Run robot B">Run</button><button id="robot-1-stop" class="stop" aria-label="Stop robot B" disabled>Stop</button></div><p class="command-help" id="robot-1-status" role="status"></p></div>
+        <div class="console-heading"><span>ACTIVITY LOG</span><button id="free-clear-log" class="text-button">Clear</button></div>
+        <div id="free-console" class="activity-console" role="log" aria-label="Free Play activity log" aria-live="polite"></div>
+      </section>
+    </div>
+  </main>
+  <script>/* LAB_SCRIPTS */</script>
+</body>
+</html>
